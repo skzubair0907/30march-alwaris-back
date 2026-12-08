@@ -2,6 +2,7 @@ function toEmployeeDto(doc) {
   return {
     id: String(doc._id),
     employeeId: doc.employeeId,
+    hasLogin: Boolean(doc.userId),
     isActive: doc.isActive,
     isApproved: doc.isApproved,
     employeeName: doc.employeeName,

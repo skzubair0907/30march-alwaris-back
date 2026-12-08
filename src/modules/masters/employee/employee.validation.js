@@ -9,8 +9,16 @@ import {
 } from "../../common/shared-crud/resourceValidationHelpers.js";
 
 const departments = ["HOD", "Marketing", "Accounts", "Other"];
+const passwordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .refine(
+    (value) => Buffer.byteLength(value, "utf8") <= 72,
+    "Password must be at most 72 bytes",
+  );
 
 const employeeBodyCreateSchema = z.object({
+  password: passwordSchema,
   isActive: z.boolean().optional(),
   isApproved: z.boolean().optional(),
   employeeName: z.string().trim().min(1, "Employee Name is required"),
@@ -25,6 +33,7 @@ const employeeBodyCreateSchema = z.object({
 });
 
 const employeeBodyUpdateSchema = z.object({
+  password: passwordSchema.optional(),
   isActive: z.boolean().optional(),
   isApproved: z.boolean().optional(),
   employeeName: z.string().trim().min(1).optional(),

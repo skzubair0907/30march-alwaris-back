@@ -18,17 +18,20 @@ router.use(authenticate, authorizeRoles("Admin", "Operator"));
 router.get("/", validateRequest(employeeListSchema), employeeController.list);
 router.post(
   "/",
+  authorizeRoles("Admin"),
   validateRequest(employeeCreateSchema),
   employeeController.create,
 );
 router.get("/:id", validateRequest(employeeGetSchema), employeeController.get);
 router.patch(
   "/:id",
+  authorizeRoles("Admin"),
   validateRequest(employeeUpdateSchema),
   employeeController.update,
 );
 router.delete(
   "/:id",
+  authorizeRoles("Admin"),
   validateRequest(employeeDeleteSchema),
   employeeController.remove,
 );

@@ -2,6 +2,11 @@ import mongoose from "mongoose";
 
 const EmployeeSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
     employeeId: { type: String, required: true, unique: true }, // e.g. EMP000001
     isActive: { type: Boolean, default: true, index: true },
     isApproved: { type: Boolean, default: false, index: true },
