@@ -30,7 +30,11 @@ const vesselRepository = {
 
     if (search) {
       const safeSearch = escapeRegex(search);
-      q.vesselName = { $regex: safeSearch, $options: "i" };
+      q.$or = [
+        { vesselCode: { $regex: safeSearch, $options: "i" } },
+        { vesselName: { $regex: safeSearch, $options: "i" } },
+        { imoCode: { $regex: safeSearch, $options: "i" } },
+      ];
     }
 
     return runPagedQuery({

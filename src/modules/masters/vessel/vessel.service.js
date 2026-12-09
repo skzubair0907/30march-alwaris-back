@@ -6,7 +6,9 @@ const vesselService = createResourceService({
   notFoundMessage: "Vessel not found",
   createMethod: "createWithAutoCode",
   mapCreatePayload: (payload) => ({
+    vesselCode: payload.vesselCode,
     vesselName: payload.vesselName,
+    imoCode: payload.imoCode,
   }),
 });
 

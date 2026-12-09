@@ -5,11 +5,15 @@ import {
 } from "../../common/shared-crud/resourceValidationHelpers.js";
 
 const vesselBodyCreateSchema = z.object({
+  vesselCode: z.string().trim().min(1, "Vessel Code is required"),
   vesselName: z.string().trim().min(1, "Vessel Name is required"),
+  imoCode: z.string().trim().min(1, "IMO Code is required"),
 });
 
 const vesselBodyUpdateSchema = z.object({
+  vesselCode: z.string().trim().min(1).optional(),
   vesselName: z.string().trim().min(1).optional(),
+  imoCode: z.string().trim().min(1).optional(),
 });
 
 const vesselListQuerySchema = buildResourceListQuerySchema({
