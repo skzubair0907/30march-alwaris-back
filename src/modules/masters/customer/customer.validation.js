@@ -12,7 +12,7 @@ import {
 const emailListSchema = z.array(emailSchema("Invalid Email ID")).max(20);
 
 const customerBodyCreateSchema = z.object({
-  customerTypeId: objectIdSchema,
+  customerTypeId: objectIdSchema.optional(),
   mail: z.string().trim().optional(),
   customerName: z.string().trim().min(1, "Customer Name is required"),
   address: z.string().trim().min(1, "Address is required"),

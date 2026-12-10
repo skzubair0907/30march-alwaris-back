@@ -6,7 +6,7 @@ const CustomerSchema = new mongoose.Schema(
     customerTypeId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "CustomerType",
-      required: true,
+      required: false,
       index: true,
     },
     mail: { type: String, trim: true, default: "" },
