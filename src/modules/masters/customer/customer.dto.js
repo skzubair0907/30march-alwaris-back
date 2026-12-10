@@ -2,15 +2,16 @@ function toCustomerDto(doc) {
   return {
     id: String(doc._id),
     code: doc.code,
-    customerTypeId:
-      typeof doc.customerTypeId === "object"
+    customerTypeId: doc.customerTypeId
+      ? typeof doc.customerTypeId === "object"
         ? String(doc.customerTypeId._id)
-        : String(doc.customerTypeId),
+        : String(doc.customerTypeId)
+      : "",
     customerType:
       typeof doc.customerTypeId === "object"
         ? doc.customerTypeId.customerType
         : undefined,
-    mail: doc.mail,
+    mail: doc.mail === true || doc.mail === "Y",
     customerName: doc.customerName,
     address: doc.address,
     address1: doc.address1 || "",
@@ -23,6 +24,9 @@ function toCustomerDto(doc) {
     contactNo: doc.contactNo,
     mobileNo: doc.mobileNo || "",
     serviceTaxNo: doc.serviceTaxNo || "",
+    emailId2: doc.emailId2 || "",
+    userId: doc.userId || "",
+    passwordSet: Boolean(doc.passwordHash),
     emailId: doc.emailId,
     additionalEmailIds: doc.additionalEmailIds || [],
     gstVatNo: doc.gstVatNo,

@@ -32,15 +32,16 @@ const customerRepository = {
     if (customerTypeId) q.customerTypeId = customerTypeId;
 
     if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const pattern = new RegExp(escaped, "i");
       const asNumber = Number(search);
       const hasNumber =
         !Number.isNaN(asNumber) && String(asNumber) === String(search).trim();
 
-      if (hasNumber) {
-        q.$or = [{ $text: { $search: search } }, { code: asNumber }];
-      } else {
-        q.$text = { $search: search };
-      }
+      q.$or = [
+        ...["customerName", "contactPerson", "contactNo", "mobileNo", "panNo", "address", "address1", "address2", "city", "pincode", "state", "country", "emailId", "emailId2", "userId", "stateCode", "gstVatNo"].map((field) => ({ [field]: pattern })),
+        ...(hasNumber ? [{ code: asNumber }] : []),
+      ];
     }
 
     return runPagedQuery({

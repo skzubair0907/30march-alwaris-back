@@ -10,10 +10,17 @@ import {
 } from "../../common/shared-crud/resourceValidationHelpers.js";
 
 const emailListSchema = z.array(emailSchema("Invalid Email ID")).max(20);
+const mailSchema = z
+  .union([z.boolean(), z.string().trim()])
+  .optional()
+  .transform((value) =>
+    value === undefined ? undefined : value === true || value === "Y" || value === "true",
+  );
+const optionalEmailSchema = z.union([z.literal(""), emailSchema("Invalid Email ID")]);
 
 const customerBodyCreateSchema = z.object({
   customerTypeId: objectIdSchema.optional(),
-  mail: z.string().trim().optional(),
+  mail: mailSchema,
   customerName: z.string().trim().min(1, "Customer Name is required"),
   address: z.string().trim().min(1, "Address is required"),
   address1: z.string().trim().optional(),
@@ -23,9 +30,12 @@ const customerBodyCreateSchema = z.object({
   state: z.string().trim().min(1, "State is required"),
   pincode: z.string().trim().min(1, "Pincode is required"),
   contactPerson: z.string().trim().min(1, "Contact Person is required"),
-  contactNo: z.string().trim().min(1, "Contact No is required"),
+  contactNo: z.string().trim().optional(),
   mobileNo: z.string().trim().optional(),
   serviceTaxNo: z.string().trim().optional(),
+  emailId2: optionalEmailSchema.optional(),
+  userId: z.string().trim().optional(),
+  password: z.string().optional(),
   emailId: emailSchema("Invalid Email ID"),
   additionalEmailIds: emailListSchema.optional(),
   gstVatNo: z.string().trim().optional(),
@@ -36,7 +46,7 @@ const customerBodyCreateSchema = z.object({
 
 const customerBodyUpdateSchema = z.object({
   customerTypeId: objectIdSchema.optional(),
-  mail: z.string().trim().optional(),
+  mail: mailSchema,
   customerName: z.string().trim().min(1).optional(),
   address: z.string().trim().min(1).optional(),
   address1: z.string().trim().optional(),
@@ -46,9 +56,12 @@ const customerBodyUpdateSchema = z.object({
   state: z.string().trim().min(1).optional(),
   pincode: z.string().trim().min(1).optional(),
   contactPerson: z.string().trim().min(1).optional(),
-  contactNo: z.string().trim().min(1).optional(),
+  contactNo: z.string().trim().optional(),
   mobileNo: z.string().trim().optional(),
   serviceTaxNo: z.string().trim().optional(),
+  emailId2: optionalEmailSchema.optional(),
+  userId: z.string().trim().optional(),
+  password: z.string().optional(),
   emailId: emailSchema().optional(),
   additionalEmailIds: emailListSchema.optional(),
   gstVatNo: z.string().trim().optional(),
