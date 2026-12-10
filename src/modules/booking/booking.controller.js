@@ -15,6 +15,10 @@ const bookingController = {
     const generatedReference = await bookingService.getNextReference();
     sendSuccess(res, { data: { generatedReference } });
   }),
+  nextDoNo: asyncHandler(async (_req, res) => {
+    const doNo = await bookingService.getNextDoNo();
+    sendSuccess(res, { data: { doNo } });
+  }),
 };
 
 export { bookingController };

@@ -8,6 +8,7 @@ const mockRepository = {
   findById: jest.fn(),
   softDeleteById: jest.fn(),
   getNextGeneratedReference: jest.fn(),
+  getNextGeneratedDoNo: jest.fn(),
 };
 
 // 2. Mock the import before importing the service
@@ -21,6 +22,12 @@ const { bookingService } = await import("./booking.service.js");
 describe("booking.service", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it("gets a unique DO number from the booking counter", async () => {
+    mockRepository.getNextGeneratedDoNo.mockResolvedValue("DO-000042");
+    await expect(bookingService.getNextDoNo()).resolves.toBe("DO-000042");
+    expect(mockRepository.getNextGeneratedDoNo).toHaveBeenCalledTimes(1);
   });
 
   describe("Financial Calculations on Create", () => {

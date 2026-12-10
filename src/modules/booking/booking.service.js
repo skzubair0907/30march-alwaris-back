@@ -114,6 +114,9 @@ const bookingService = {
   getNextReference() {
     return bookingRepository.getNextGeneratedReference();
   },
+  getNextDoNo() {
+    return bookingRepository.getNextGeneratedDoNo();
+  },
 };
 
 export { bookingService };

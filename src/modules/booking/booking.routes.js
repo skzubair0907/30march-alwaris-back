@@ -22,6 +22,11 @@ router.get(
   validateRequest(bookingNextReferenceSchema),
   bookingController.nextReference,
 );
+router.get(
+  "/next-do-no",
+  validateRequest(bookingNextReferenceSchema),
+  bookingController.nextDoNo,
+);
 router.post(
   "/",
   validateRequest(bookingCreateSchema),

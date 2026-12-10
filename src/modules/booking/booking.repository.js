@@ -21,9 +21,27 @@ const BOOKING_POPULATE = [
   { path: "kindAttention", select: "employeeName" },
   { path: "portOfLoading", select: "portName" },
   { path: "portOfDestination", select: "portName" },
+  { path: "blPrefixLine", select: "lineOfBix" },
+  { path: "inlandFrom", select: "portName" },
+  { path: "transshipment1", select: "portName" },
+  { path: "transshipment2", select: "portName" },
+  { path: "transshipment3", select: "portName" },
+  { path: "inlandTo", select: "portName" },
+  { path: "inlandFromAgent", select: "vendorName" },
+  { path: "portOfLoadingAgent", select: "vendorName" },
+  { path: "transshipment1Agent", select: "vendorName" },
+  { path: "transshipment2Agent", select: "vendorName" },
+  { path: "transshipment3Agent", select: "vendorName" },
+  { path: "portOfDestinationAgent", select: "vendorName" },
+  { path: "inlandToAgent", select: "vendorName" },
+  { path: "deliveryAgent", select: "vendorName" },
+  { path: "deliveryAgentBranch", select: "vendorName" },
   { path: "terms", select: "terms" },
   { path: "lineOfBix", select: "lineOfBix" },
   { path: "shipmentDetails.vessel", select: "vesselName" },
+  { path: "shipmentDetails.gateOfPort", select: "portName" },
+  { path: "shipmentDetails.carrier", select: "vendorName" },
+  { path: "shipmentDetails.containerLine", select: "lineOfBix" },
   { path: "billingParty", select: "customerName" },
   { path: "incomeDetails.incomeBillingParty", select: "customerName" },
   { path: "incomeDetails.chargeDescription", select: "description" },
@@ -48,6 +66,15 @@ const bookingRepository = {
     ).lean();
 
     return `REF-${String(counter.seq).padStart(4, "0")}`;
+  },
+
+  async getNextGeneratedDoNo() {
+    const counter = await CounterModel.findByIdAndUpdate(
+      "bookingDoNo",
+      { $inc: { seq: 1 } },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    ).lean();
+    return `DO-${String(counter.seq).padStart(6, "0")}`;
   },
 
   findById(id) {
