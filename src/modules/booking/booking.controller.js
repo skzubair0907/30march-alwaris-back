@@ -11,6 +11,34 @@ const bookingCrudController = createResourceController({
 
 const bookingController = {
   ...bookingCrudController,
+  create: asyncHandler(async (req, res) => {
+    const created = await bookingService.create(req.validated.body);
+    let emailDelivery;
+    try {
+      emailDelivery = await bookingService.sendBookingMail(String(created._id), {
+        automatic: true,
+      });
+    } catch (error) {
+      console.error("Automatic booking email failed", {
+        bookingId: String(created._id),
+        message: error.message,
+      });
+      emailDelivery = {
+        status: "failed",
+        reason: "Booking saved, but the email could not be sent",
+      };
+    }
+    sendSuccess(res, {
+      statusCode: 201,
+      data: { ...toBookingDto(created), emailDelivery },
+    });
+  }),
+  sendMail: asyncHandler(async (req, res) => {
+    const emailDelivery = await bookingService.sendBookingMail(
+      req.validated.params.id,
+    );
+    sendSuccess(res, { data: emailDelivery });
+  }),
   nextJobNo: asyncHandler(async (_req, res) => {
     const jobNo = await bookingService.getNextJobNo();
     sendSuccess(res, { data: { jobNo } });

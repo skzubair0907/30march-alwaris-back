@@ -11,10 +11,24 @@ const mockRepository = {
   getNextGeneratedReference: jest.fn(),
   getNextGeneratedDoNo: jest.fn(),
 };
+const mockBookingFindById = jest.fn();
+const mockCustomerFindById = jest.fn();
+const mockSendEmail = jest.fn();
+const mockIsEmailConfigured = jest.fn();
 
 // 2. Mock the import before importing the service
 jest.unstable_mockModule("./booking.repository.js", () => ({
   bookingRepository: mockRepository,
+}));
+jest.unstable_mockModule("./booking.model.js", () => ({
+  BookingModel: { findById: mockBookingFindById },
+}));
+jest.unstable_mockModule("../masters/customer/customer.model.js", () => ({
+  CustomerModel: { findById: mockCustomerFindById },
+}));
+jest.unstable_mockModule("../../utils/email.service.js", () => ({
+  sendEmail: mockSendEmail,
+  isEmailConfigured: mockIsEmailConfigured,
 }));
 
 // 3. Dynamically import the service under test
@@ -23,6 +37,7 @@ const { bookingService } = await import("./booking.service.js");
 describe("booking.service", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIsEmailConfigured.mockReturnValue(true);
   });
 
   it("gets a unique DO number from the booking counter", async () => {
@@ -35,6 +50,51 @@ describe("booking.service", () => {
     mockRepository.reserveNextJobNo.mockResolvedValue(262714);
     await expect(bookingService.getNextJobNo()).resolves.toBe(262714);
     expect(mockRepository.reserveNextJobNo).toHaveBeenCalledTimes(1);
+  });
+
+  it("emails both saved booking party addresses when Mail is enabled", async () => {
+    mockBookingFindById.mockReturnValue({
+      lean: async () => ({
+        _id: "booking-1",
+        jobNo: 262715,
+        jobDate: "2026-12-12T00:00:00.000Z",
+        bookingParty: "customer-1",
+        srrMailBody: "Booking has been confirmed",
+      }),
+    });
+    mockCustomerFindById.mockReturnValue({
+      lean: async () => ({
+        customerName: "Example Shipper",
+        contactPerson: "Sam",
+        mail: true,
+        emailId: "FIRST@example.com",
+        emailId2: "second@example.com",
+      }),
+    });
+
+    await expect(bookingService.sendBookingMail("booking-1")).resolves.toEqual({
+      status: "sent",
+      recipientCount: 2,
+    });
+    expect(mockSendEmail).toHaveBeenCalledWith({
+      to: ["first@example.com", "second@example.com"],
+      subject: "Booking Confirmation - 262715",
+      text: "Booking has been confirmed",
+    });
+  });
+
+  it("skips automatic email when the booking party Mail flag is off", async () => {
+    mockBookingFindById.mockReturnValue({
+      lean: async () => ({ _id: "booking-1", bookingParty: "customer-1" }),
+    });
+    mockCustomerFindById.mockReturnValue({
+      lean: async () => ({ mail: false, emailId: "person@example.com" }),
+    });
+
+    await expect(
+      bookingService.sendBookingMail("booking-1", { automatic: true }),
+    ).resolves.toMatchObject({ status: "skipped" });
+    expect(mockSendEmail).not.toHaveBeenCalled();
   });
 
   describe("Financial Calculations on Create", () => {

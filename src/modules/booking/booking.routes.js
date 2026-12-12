@@ -11,6 +11,7 @@ import {
   bookingListSchema,
   bookingNextJobNoSchema,
   bookingNextReferenceSchema,
+  bookingSendMailSchema,
 } from "./booking.validation.js";
 
 const router = express.Router();
@@ -37,6 +38,11 @@ router.post(
   "/",
   validateRequest(bookingCreateSchema),
   bookingController.create,
+);
+router.post(
+  "/:id/send-mail",
+  validateRequest(bookingSendMailSchema),
+  bookingController.sendMail,
 );
 router.get("/:id", validateRequest(bookingGetSchema), bookingController.get);
 router.patch(

@@ -205,6 +205,11 @@ const bookingNextReferenceSchema = z.object({
 });
 
 const bookingNextJobNoSchema = bookingNextReferenceSchema;
+const bookingSendMailSchema = z.object({
+  body: emptyObjectPassthroughSchema,
+  params: z.object({ id: objectIdSchema }),
+  query: emptyObjectPassthroughSchema,
+});
 
 export {
   bookingCreateSchema,
@@ -214,4 +219,5 @@ export {
   bookingListSchema,
   bookingNextReferenceSchema,
   bookingNextJobNoSchema,
+  bookingSendMailSchema,
 };

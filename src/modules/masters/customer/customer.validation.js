@@ -19,7 +19,7 @@ const mailSchema = z
 const optionalEmailSchema = z.union([z.literal(""), emailSchema("Invalid Email ID")]);
 
 const customerBodyCreateSchema = z.object({
-  customerTypeId: objectIdSchema.optional(),
+  customerTypeId: objectIdSchema,
   mail: mailSchema,
   customerName: z.string().trim().min(1, "Customer Name is required"),
   address: z.string().trim().min(1, "Address is required"),
