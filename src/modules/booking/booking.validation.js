@@ -181,7 +181,7 @@ const bookingListQuerySchema = buildResourceListQuerySchema({
 });
 
 const {
-  createSchema: bookingCreateSchema,
+  createSchema: baseBookingCreateSchema,
   updateSchema: bookingUpdateSchema,
   getSchema: bookingGetSchema,
   deleteSchema: bookingDeleteSchema,
@@ -192,11 +192,19 @@ const {
   listQuerySchema: bookingListQuerySchema,
 });
 
+const bookingCreateSchema = baseBookingCreateSchema.extend({
+  body: bookingBodyCreateSchema.extend({
+    reservedJobNo: z.number().int().positive().optional(),
+  }),
+});
+
 const bookingNextReferenceSchema = z.object({
   body: emptyObjectPassthroughSchema,
   params: emptyObjectPassthroughSchema,
   query: emptyObjectPassthroughSchema,
 });
+
+const bookingNextJobNoSchema = bookingNextReferenceSchema;
 
 export {
   bookingCreateSchema,
@@ -205,4 +213,5 @@ export {
   bookingDeleteSchema,
   bookingListSchema,
   bookingNextReferenceSchema,
+  bookingNextJobNoSchema,
 };

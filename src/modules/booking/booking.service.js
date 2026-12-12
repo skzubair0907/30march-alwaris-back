@@ -111,6 +111,9 @@ const bookingCrudService = createResourceService({
 
 const bookingService = {
   ...bookingCrudService,
+  getNextJobNo() {
+    return bookingRepository.reserveNextJobNo();
+  },
   getNextReference() {
     return bookingRepository.getNextGeneratedReference();
   },

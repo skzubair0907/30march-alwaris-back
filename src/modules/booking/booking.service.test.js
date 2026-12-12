@@ -7,6 +7,7 @@ const mockRepository = {
   findMany: jest.fn(),
   findById: jest.fn(),
   softDeleteById: jest.fn(),
+  reserveNextJobNo: jest.fn(),
   getNextGeneratedReference: jest.fn(),
   getNextGeneratedDoNo: jest.fn(),
 };
@@ -28,6 +29,12 @@ describe("booking.service", () => {
     mockRepository.getNextGeneratedDoNo.mockResolvedValue("DO-000042");
     await expect(bookingService.getNextDoNo()).resolves.toBe("DO-000042");
     expect(mockRepository.getNextGeneratedDoNo).toHaveBeenCalledTimes(1);
+  });
+
+  it("reserves the next booking number when a new booking is started", async () => {
+    mockRepository.reserveNextJobNo.mockResolvedValue(262714);
+    await expect(bookingService.getNextJobNo()).resolves.toBe(262714);
+    expect(mockRepository.reserveNextJobNo).toHaveBeenCalledTimes(1);
   });
 
   describe("Financial Calculations on Create", () => {

@@ -9,6 +9,7 @@ import {
   bookingGetSchema,
   bookingDeleteSchema,
   bookingListSchema,
+  bookingNextJobNoSchema,
   bookingNextReferenceSchema,
 } from "./booking.validation.js";
 
@@ -17,6 +18,11 @@ const router = express.Router();
 router.use(authenticate, authorizeRoles("Admin", "Operator"));
 
 router.get("/", validateRequest(bookingListSchema), bookingController.list);
+router.get(
+  "/next-job-no",
+  validateRequest(bookingNextJobNoSchema),
+  bookingController.nextJobNo,
+);
 router.get(
   "/next-reference",
   validateRequest(bookingNextReferenceSchema),

@@ -55,7 +55,20 @@ const BOOKING_LIST_POPULATE = [
 
 const bookingRepository = {
   async createWithAutoJobNo(data) {
+    const { reservedJobNo, ...bookingData } = data;
+    if (Number.isInteger(reservedJobNo) && reservedJobNo > 0) {
+      return new BookingModel({ ...bookingData, jobNo: reservedJobNo }).save();
+    }
     return counterHelpers.createWithAutoValue(data);
+  },
+
+  async reserveNextJobNo() {
+    const counter = await CounterModel.findByIdAndUpdate(
+      "bookingJobNo",
+      { $inc: { seq: 1 } },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    ).lean();
+    return counter.seq;
   },
 
   async getNextGeneratedReference() {

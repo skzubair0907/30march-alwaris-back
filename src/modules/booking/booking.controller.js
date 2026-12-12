@@ -11,6 +11,10 @@ const bookingCrudController = createResourceController({
 
 const bookingController = {
   ...bookingCrudController,
+  nextJobNo: asyncHandler(async (_req, res) => {
+    const jobNo = await bookingService.getNextJobNo();
+    sendSuccess(res, { data: { jobNo } });
+  }),
   nextReference: asyncHandler(async (_req, res) => {
     const generatedReference = await bookingService.getNextReference();
     sendSuccess(res, { data: { generatedReference } });
