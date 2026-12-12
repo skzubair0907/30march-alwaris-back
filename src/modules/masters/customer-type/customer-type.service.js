@@ -10,4 +10,9 @@ const customerTypeService = createResourceService({
   }),
 });
 
+customerTypeService.list = async (params) => {
+  await customerTypeRepository.ensureMasterTypes();
+  return customerTypeRepository.findMany(params);
+};
+
 export { customerTypeService };
