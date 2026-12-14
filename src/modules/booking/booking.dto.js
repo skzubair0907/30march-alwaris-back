@@ -109,6 +109,7 @@ function toBookingDto(booking) {
     bookingPartyName: bookingPartyRef.label,
     kindAttention: kindAttentionRef.id,
     kindAttentionName: kindAttentionRef.label,
+    attention: toString(booking.attention) || kindAttentionRef.label,
     doValidity: booking.doValidity || "",
     freeDayExportLineDetention: booking.freeDayExportLineDetention ?? 0,
     freeDayImportLineDetention: booking.freeDayImportLineDetention ?? 0,

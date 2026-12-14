@@ -126,6 +126,7 @@ const bookingBodyCreateSchema = z.object({
   rateAgreedBy: objectIdSchema.nullable().optional(),
   bookingParty: objectIdSchema.nullable().optional(),
   kindAttention: objectIdSchema.nullable().optional(),
+  attention: z.string().trim().optional().default(""),
   doValidity: z.string().trim().optional().default(""),
   freeDayExportLineDetention: z.number().min(0).optional().default(0),
   freeDayImportLineDetention: z.number().min(0).optional().default(0),

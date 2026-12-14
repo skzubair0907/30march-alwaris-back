@@ -206,6 +206,7 @@ const BookingSchema = new mongoose.Schema(
       required: false,
       index: true,
     },
+    attention: { type: String, trim: true, default: "" },
     doValidity: { type: String, trim: true, default: "" },
     freeDayExportLineDetention: { type: Number, default: 0, min: 0 },
     freeDayImportLineDetention: { type: Number, default: 0, min: 0 },
@@ -316,6 +317,7 @@ BookingSchema.index({
   "shipmentDetails.hbl": "text",
   "shipmentDetails.containerNo": "text",
   "shipmentDetails.generatedReference": "text",
+  attention: "text",
 });
 
 const BookingModel = mongoose.model("Booking", BookingSchema);
