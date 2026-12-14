@@ -5,6 +5,17 @@ function getSmtpConfig() {
   const from = process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim();
   if (!host || !from) return null;
 
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
+  const isGmail = /(^|\.)gmail\.com$/i.test(host);
+  const hasPlaceholderCredentials = [user, pass].some((value) =>
+    /^(your[-_ ]|example|changeme|placeholder)/i.test(value || ""),
+  );
+  // Gmail SMTP requires an authenticated account and an app password. Treat
+  // template values as unconfigured so automatic booking mail cannot look
+  // successful when Nodemailer is using placeholder credentials.
+  if (hasPlaceholderCredentials || (isGmail && (!user || !pass))) return null;
+
   const port = Number(process.env.SMTP_PORT || 587);
   if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
 
@@ -12,9 +23,7 @@ function getSmtpConfig() {
     host,
     port,
     secure: String(process.env.SMTP_SECURE || "false").toLowerCase() === "true",
-    ...(process.env.SMTP_USER && process.env.SMTP_PASS
-      ? { auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } }
-      : {}),
+    ...(user && pass ? { auth: { user, pass } } : {}),
     from,
   };
 }
