@@ -51,6 +51,8 @@ const BOOKING_POPULATE = [
 
 const BOOKING_LIST_POPULATE = [
   { path: "bookingParty", select: "customerName" },
+  { path: "portOfLoading", select: "portName" },
+  { path: "portOfDestination", select: "portName" },
 ];
 
 const bookingRepository = {

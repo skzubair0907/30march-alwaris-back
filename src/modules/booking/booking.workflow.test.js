@@ -6,7 +6,7 @@ jest.unstable_mockModule("../common/shared-crud/counter.model.js", () => ({
 jest.unstable_mockModule("../common/shared-crud/resourceRepositoryHelpers.js", () => ({
   createCounterFieldHelpers: () => ({}),
   findActiveById: () => {},
-  runPagedQuery: () => {},
+  runPagedQuery: jest.fn(),
   softDeleteActiveById: () => {},
   updateActiveById: () => {},
 }));
@@ -14,6 +14,7 @@ jest.unstable_mockModule("../common/shared-crud/resourceRepositoryHelpers.js", (
 const { BookingModel } = await import("./booking.model.js");
 const { toBookingDto } = await import("./booking.dto.js");
 const { bookingUpdateSchema } = await import("./booking.validation.js");
+const { bookingRepository } = await import("./booking.repository.js");
 
 describe("booking shipment persistence mapping", () => {
   it("keeps all Transvision booking and vessel fields on their matching properties", () => {
@@ -142,6 +143,18 @@ describe("booking shipment persistence mapping", () => {
       carrier: "agent-id",
       carrierName: "Carrier A",
     });
+  });
+
+  it("populates loading and destination ports for booking search results", async () => {
+    await bookingRepository.findMany({ page: 1, limit: 50, sortBy: "createdAt", sortDir: "desc" });
+
+    const { runPagedQuery } = await import("../common/shared-crud/resourceRepositoryHelpers.js");
+    expect(runPagedQuery).toHaveBeenCalledWith(expect.objectContaining({
+      populate: expect.arrayContaining([
+        { path: "portOfLoading", select: "portName" },
+        { path: "portOfDestination", select: "portName" },
+      ]),
+    }));
   });
 
   it("allows clearing optional master selections on booking updates", () => {
