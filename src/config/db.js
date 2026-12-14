@@ -32,7 +32,7 @@ async function connectDb(maxRetries = 5) {
           { err: error },
           "Max retries reached. Could not connect to MongoDB.",
         );
-        process.exit(1);
+        throw error;
       }
 
       await wait(delay);

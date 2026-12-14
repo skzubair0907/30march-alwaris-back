@@ -29,13 +29,24 @@ async function ensureAdmin() {
 }
 
 async function bootstrap() {
-  await connectDb();
-  await ensureAdmin();
-
   const server = http.createServer(app);
   server.listen(env.PORT, () => {
     logger.info({ port: env.PORT }, "API listening");
   });
+
+  // Bind the Render-assigned port before waiting for MongoDB. Render's port
+  // scan can then succeed even when the database needs time to wake up.
+  while (true) {
+    try {
+      await connectDb();
+      await ensureAdmin();
+      logger.info("Application initialization completed");
+      break;
+    } catch (err) {
+      logger.error({ err }, "Application initialization failed; retrying in 15 seconds");
+      await new Promise((resolve) => setTimeout(resolve, 15_000));
+    }
+  }
 }
 
 bootstrap().catch((err) => {

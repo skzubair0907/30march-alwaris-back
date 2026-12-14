@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import cors from "cors";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
@@ -47,11 +48,16 @@ app.use(
   }),
 );
 
-app.get("/health", (_req, res) =>
-  sendSuccess(res, {
-    data: { status: "ok" },
-  }),
-);
+app.get("/health", (_req, res) => {
+  const databaseReady = mongoose.connection.readyState === 1;
+  return sendSuccess(res, {
+    statusCode: databaseReady ? 200 : 503,
+    data: {
+      status: databaseReady ? "ok" : "starting",
+      database: databaseReady ? "connected" : "connecting",
+    },
+  });
+});
 
 app.use("/api/v1", routes);
 
