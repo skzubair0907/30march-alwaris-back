@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from "@jest/globals";
-import { isEmailConfigured } from "./email.service.js";
+import { afterEach, describe, expect, it, jest } from "@jest/globals";
+import { isEmailConfigured, sendEmail } from "./email.service.js";
 
 const smtpKeys = [
   "SMTP_HOST",
@@ -8,6 +8,8 @@ const smtpKeys = [
   "SMTP_USER",
   "SMTP_PASS",
   "SMTP_FROM",
+  "RESEND_API_KEY",
+  "RESEND_FROM",
 ];
 const originalEnv = Object.fromEntries(
   smtpKeys.map((key) => [key, process.env[key]]),
@@ -18,6 +20,7 @@ afterEach(() => {
     if (originalEnv[key] === undefined) delete process.env[key];
     else process.env[key] = originalEnv[key];
   }
+  jest.restoreAllMocks();
 });
 
 describe("email.service configuration", () => {
@@ -49,5 +52,47 @@ describe("email.service configuration", () => {
     });
 
     expect(isEmailConfigured()).toBe(true);
+  });
+
+  it("sends through Resend HTTPS when an API key is configured", async () => {
+    process.env.RESEND_API_KEY = "re_test_key";
+    delete process.env.RESEND_FROM;
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: "email_test_id" }),
+    });
+
+    expect(isEmailConfigured()).toBe(true);
+    await expect(
+      sendEmail({ to: "test@example.com", subject: "Test", text: "Hello" }),
+    ).resolves.toEqual({ messageId: "email_test_id" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.resend.com/emails",
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({
+          Authorization: "Bearer re_test_key",
+        }),
+        body: JSON.stringify({
+          from: "Skyline Shipping <onboarding@resend.dev>",
+          to: ["test@example.com"],
+          subject: "Test",
+          text: "Hello",
+        }),
+      }),
+    );
+  });
+
+  it("reports API errors returned by Resend", async () => {
+    process.env.RESEND_API_KEY = "re_test_key";
+    jest.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({ message: "Domain is not verified" }),
+    });
+
+    await expect(
+      sendEmail({ to: "test@example.com", subject: "Test", text: "Hello" }),
+    ).rejects.toThrow("Domain is not verified");
   });
 });

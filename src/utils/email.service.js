@@ -1,5 +1,17 @@
 import nodemailer from "nodemailer";
 
+function getResendConfig() {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  return {
+    apiKey,
+    from:
+      process.env.RESEND_FROM?.trim() ||
+      "Skyline Shipping <onboarding@resend.dev>",
+  };
+}
+
 function getSmtpConfig() {
   const host = process.env.SMTP_HOST?.trim();
   const from = process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim();
@@ -29,12 +41,36 @@ function getSmtpConfig() {
 }
 
 function isEmailConfigured() {
-  return Boolean(getSmtpConfig());
+  return Boolean(getResendConfig() || getSmtpConfig());
 }
 
 async function sendEmail({ to, subject, text }) {
+  const resendConfig = getResendConfig();
+  if (resendConfig) {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendConfig.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: resendConfig.from,
+        to: Array.isArray(to) ? to : [to],
+        subject,
+        text,
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(
+        result.message || result.error || `Resend request failed (${response.status})`,
+      );
+    }
+    return { messageId: result.id };
+  }
+
   const config = getSmtpConfig();
-  if (!config) throw new Error("SMTP email settings are not configured");
+  if (!config) throw new Error("Email settings are not configured");
 
   const transporter = nodemailer.createTransport({
     host: config.host,
