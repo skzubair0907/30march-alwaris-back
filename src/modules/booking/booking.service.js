@@ -148,8 +148,8 @@ const bookingService = {
     }
 
     if (!isEmailConfigured()) {
-      if (automatic) return { status: "not_configured", reason: "SMTP email settings are missing" };
-      throw new AppError("Email sending is not configured. Set the SMTP environment variables first.", 503);
+      if (automatic) return { status: "not_configured", reason: "Email provider settings are missing" };
+      throw new AppError("Email sending is not configured. Set the email provider environment variables first.", 503);
     }
 
     const partyName = customer.customerName || "Booking Party";

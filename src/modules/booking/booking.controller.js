@@ -25,7 +25,7 @@ const bookingController = {
       });
       emailDelivery = {
         status: "failed",
-        reason: "Booking saved, but the email could not be sent",
+        reason: error.message || "The email provider rejected the message",
       };
     }
     sendSuccess(res, {
