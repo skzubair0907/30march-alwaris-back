@@ -10,6 +10,8 @@ const smtpKeys = [
   "SMTP_FROM",
   "RESEND_API_KEY",
   "RESEND_FROM",
+  "BREVO_API_KEY",
+  "BREVO_FROM",
 ];
 const originalEnv = Object.fromEntries(
   smtpKeys.map((key) => [key, process.env[key]]),
@@ -94,5 +96,32 @@ describe("email.service configuration", () => {
     await expect(
       sendEmail({ to: "test@example.com", subject: "Test", text: "Hello" }),
     ).rejects.toThrow("Domain is not verified");
+  });
+
+  it("sends through Brevo HTTPS with a verified sender email", async () => {
+    process.env.BREVO_API_KEY = "brevo_test_key";
+    process.env.BREVO_FROM = "skzubair0907@gmail.com";
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ messageId: "<brevo-test-id>" }),
+    });
+
+    expect(isEmailConfigured()).toBe(true);
+    await expect(
+      sendEmail({ to: "recipient@example.com", subject: "Test", text: "Hello" }),
+    ).resolves.toEqual({ messageId: "<brevo-test-id>" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.brevo.com/v3/smtp/email",
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({ "api-key": "brevo_test_key" }),
+        body: JSON.stringify({
+          sender: { email: "skzubair0907@gmail.com", name: "Skyline Shipping" },
+          to: [{ email: "recipient@example.com" }],
+          subject: "Test",
+          textContent: "Hello",
+        }),
+      }),
+    );
   });
 });

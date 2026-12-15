@@ -1,5 +1,12 @@
 import nodemailer from "nodemailer";
 
+function getBrevoConfig() {
+  const apiKey = process.env.BREVO_API_KEY?.trim();
+  const from = process.env.BREVO_FROM?.trim();
+  if (!apiKey || !from) return null;
+  return { apiKey, from };
+}
+
 function getResendConfig() {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) return null;
@@ -41,10 +48,35 @@ function getSmtpConfig() {
 }
 
 function isEmailConfigured() {
-  return Boolean(getResendConfig() || getSmtpConfig());
+  return Boolean(getBrevoConfig() || getResendConfig() || getSmtpConfig());
 }
 
 async function sendEmail({ to, subject, text }) {
+  const brevoConfig = getBrevoConfig();
+  if (brevoConfig) {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": brevoConfig.apiKey,
+        "Content-Type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: { email: brevoConfig.from, name: "Skyline Shipping" },
+        to: (Array.isArray(to) ? to : [to]).map((email) => ({ email })),
+        subject,
+        textContent: text,
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(
+        result.message || `Brevo request failed (${response.status})`,
+      );
+    }
+    return { messageId: result.messageId };
+  }
+
   const resendConfig = getResendConfig();
   if (resendConfig) {
     const response = await fetch("https://api.resend.com/emails", {
