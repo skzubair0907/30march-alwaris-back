@@ -83,6 +83,30 @@ describe("booking.service", () => {
     });
   });
 
+  it("returns the email provider rejection as a gateway error", async () => {
+    mockBookingFindById.mockReturnValue({
+      lean: async () => ({
+        _id: "booking-1",
+        jobNo: 262715,
+        bookingParty: "customer-1",
+      }),
+    });
+    mockCustomerFindById.mockReturnValue({
+      lean: async () => ({
+        customerName: "Example Shipper",
+        mail: true,
+        emailId: "person@example.com",
+      }),
+    });
+    mockSendEmail.mockRejectedValue(new Error("Key not found"));
+
+    await expect(bookingService.sendBookingMail("booking-1")).rejects.toMatchObject({
+      statusCode: 502,
+      code: "EMAIL_PROVIDER_REJECTED",
+      message: "Email provider rejected the message: Key not found",
+    });
+  });
+
   it("skips automatic email when the booking party Mail flag is off", async () => {
     mockBookingFindById.mockReturnValue({
       lean: async () => ({ _id: "booking-1", bookingParty: "customer-1" }),

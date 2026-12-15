@@ -168,11 +168,21 @@ const bookingService = {
       "Sky Bliss Shipping",
     ].join("\n");
 
-    await sendEmail({
-      to: recipients,
-      subject: `Booking Confirmation - ${booking.jobNo}`,
-      text: body,
-    });
+    try {
+      await sendEmail({
+        to: recipients,
+        subject: `Booking Confirmation - ${booking.jobNo}`,
+        text: body,
+      });
+    } catch (error) {
+      const providerMessage =
+        error instanceof Error ? error.message : "Unknown email provider error";
+      throw new AppError(
+        `Email provider rejected the message: ${providerMessage}`,
+        502,
+        { code: "EMAIL_PROVIDER_REJECTED" },
+      );
+    }
     return { status: "sent", recipientCount: recipients.length };
   },
   getNextJobNo() {
