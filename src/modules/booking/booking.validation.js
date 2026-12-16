@@ -178,6 +178,11 @@ const bookingListQuerySchema = buildResourceListQuerySchema({
   sortByEnum: z.enum(["createdAt", "jobNo", "jobDate"]),
   extraQueryShape: {
     search: searchSchema.optional(),
+    fromDate: z.string().date().optional(),
+    toDate: z.string().date().optional(),
+    criteria: z.enum(["all", "bookingNo", "doNo", "bookingParty", "portOfLoading", "portOfDestination"]).optional(),
+    condition: z.enum(["contains", "equals"]).optional(),
+    value: z.string().trim().max(200).optional(),
   },
 });
 
