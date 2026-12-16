@@ -1,19 +1,11 @@
 import { BookingModel } from "./booking.model.js";
 import { CounterModel } from "../common/shared-crud/counter.model.js";
 import {
-  createCounterFieldHelpers,
   findActiveById,
   runPagedQuery,
   softDeleteActiveById,
   updateActiveById,
 } from "../common/shared-crud/resourceRepositoryHelpers.js";
-
-const counterHelpers = createCounterFieldHelpers({
-  model: BookingModel,
-  counterModel: CounterModel,
-  counterId: "bookingJobNo",
-  fieldName: "jobNo",
-});
 
 const BOOKING_POPULATE = [
   { path: "rateAgreedBy", select: "employeeName" },
@@ -56,21 +48,30 @@ const BOOKING_LIST_POPULATE = [
 ];
 
 const bookingRepository = {
-  async createWithAutoJobNo(data) {
-    const { reservedJobNo, ...bookingData } = data;
-    if (Number.isInteger(reservedJobNo) && reservedJobNo > 0) {
-      return new BookingModel({ ...bookingData, jobNo: reservedJobNo }).save();
-    }
-    return counterHelpers.createWithAutoValue(data);
+  async getNextJobNo() {
+    const latestBooking = await BookingModel.findOne({})
+      .sort({ jobNo: -1 })
+      .select("jobNo")
+      .lean();
+    return Number(latestBooking?.jobNo ?? 0) + 1;
   },
 
-  async reserveNextJobNo() {
-    const counter = await CounterModel.findByIdAndUpdate(
-      "bookingJobNo",
-      { $inc: { seq: 1 } },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
-    ).lean();
-    return counter.seq;
+  async createWithAutoJobNo(data, maxRetries = 5) {
+    const bookingData = { ...data };
+    delete bookingData.reservedJobNo;
+
+    for (let attempt = 0; attempt < maxRetries; attempt += 1) {
+      const jobNo = await this.getNextJobNo();
+      try {
+        return await new BookingModel({ ...bookingData, jobNo }).save();
+      } catch (error) {
+        const isJobNoCollision =
+          error.code === 11000 && error.keyPattern?.jobNo === 1;
+        if (!isJobNoCollision || attempt === maxRetries - 1) throw error;
+      }
+    }
+
+    throw new Error("Failed to generate a unique booking number.");
   },
 
   async getNextGeneratedReference() {

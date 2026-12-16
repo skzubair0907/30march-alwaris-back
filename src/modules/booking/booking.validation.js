@@ -193,11 +193,7 @@ const {
   listQuerySchema: bookingListQuerySchema,
 });
 
-const bookingCreateSchema = baseBookingCreateSchema.extend({
-  body: bookingBodyCreateSchema.extend({
-    reservedJobNo: z.number().int().positive().optional(),
-  }),
-});
+const bookingCreateSchema = baseBookingCreateSchema;
 
 const bookingNextReferenceSchema = z.object({
   body: emptyObjectPassthroughSchema,

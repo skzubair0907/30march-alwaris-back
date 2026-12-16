@@ -186,7 +186,7 @@ const bookingService = {
     return { status: "sent", recipientCount: recipients.length };
   },
   getNextJobNo() {
-    return bookingRepository.reserveNextJobNo();
+    return bookingRepository.getNextJobNo();
   },
   getNextReference() {
     return bookingRepository.getNextGeneratedReference();
